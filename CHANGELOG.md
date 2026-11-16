@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.2.0 - 2026-11-16
+
+### Added
+- `scripts/roundtable_route.py`：离线三角路由 CLI，输入问题输出 `best / opponent / crossover` 三人、领域、理由和要读的人格文件路径；未命中主题时标记 `fallback`
+- `tests/`：10 个离线测试，覆盖 42 人索引、五层结构、评分加总、三角角色不重复和 CLI JSON 输出
+- `.github/workflows/test.yml`：Python 3.12 下运行 unittest
+
+### Changed
+- README 与 SKILL 增加 CLI 入口和“CLI 只选人、不生成发言”的边界
+- 按 FIDELITY 42 行总分复算，文档平均分由 86.8 修正为 86.45
+
 ## v0.1.0 - 2026-11-09
 
 ### Added

@@ -1,5 +1,7 @@
 # Persona Roundtable · 朋友圈顾问团
 
+[![tests](https://github.com/IYABAO/persona-roundtable/actions/workflows/test.yml/badge.svg)](https://github.com/IYABAO/persona-roundtable/actions/workflows/test.yml)
+
 > 42 位公众人物蒸馏成五层人格库，按三角路由（最懂 + 反对 + 跨界）自动选 3 人发言。
 > 对标 [nuwa-skill](https://github.com/alchaincyf/nuwa-skill)，全部 A 级（≥85 分）。
 
@@ -55,6 +57,18 @@ git clone https://github.com/IYABAO/persona-roundtable.git
 - "叫上 XX"
 - "加个朋友"
 
+## 三角路由 CLI（可选，离线复现）
+
+不想让模型临场猜选人时，可以直接用脚本拿到确定的三位人选和理由：
+
+```bash
+python scripts/roundtable_route.py "我要不要辞职做独立开发？"
+```
+
+输出 JSON，包含 `rule_id`、`reason`，以及 `best / opponent / crossover` 三人的姓名、领域和要读的 `members/*.md` 路径。它只负责**选人**，发言仍由 SKILL.md 指导 agent 读取人格文件完成；没有命中主题时输出 `fallback: true`。
+
+要求：Python 3.8+，只用标准库，不需要安装依赖。
+
 ## 项目结构
 
 ```
@@ -64,6 +78,9 @@ persona-roundtable/
 ├── CONTRIBUTING.md        # 怎么加新人
 ├── CHANGELOG.md           # 版本历史
 ├── LICENSE                # MIT
+├── scripts/
+│   └── roundtable_route.py # 三角路由 CLI（离线选人）
+├── tests/                 # 路由与人格库一致性测试
 ├── references/
 │   ├── persona-template.md # 五层蒸馏模板
 │   └── FIDELITY.md         # 保真度评分卡
@@ -88,7 +105,7 @@ persona-roundtable/
 | 来源透明度 | 15 |
 | 结构完整度 | 15 |
 
-全部 42 人 A 级（≥85），加权平均约 86.8 分。详见 [references/FIDELITY.md](references/FIDELITY.md)。
+全部 42 人 A 级（≥85），按评分表总分复算平均 86.45 分。详见 [references/FIDELITY.md](references/FIDELITY.md)。
 
 ## 贡献
 

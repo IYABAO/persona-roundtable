@@ -50,6 +50,10 @@ description: 朋友圈顾问团 · Persona Roundtable。42份五层蒸馏人格�
 | "加个朋友叫 XX" | 投票模式：先蒸馏新人，再从 42 人里选 10 个代表投票（必须给理由），过半准入，记录到 `_voting-log.md` |
 | "最近缺什么人" | 读 `_gap-log.md`，连续 3 次同一领域缺口，推荐 1-2 个新人 |
 
+### 4. 可选：先跑离线路由
+
+环境允许 Python 3.8+ 时，可先运行 `python scripts/roundtable_route.py "<问题>"` 拿到确定的三位人选和 `reason`，再按 `best / opponent / crossover` 读取对应 `members/*.md`。CLI 只做选人，不生成发言；输出 `fallback: true` 时仍按通用三角处理，不要假装它理解了冷门问题。
+
 ---
 
 ## 输出格式
