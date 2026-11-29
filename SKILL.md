@@ -52,7 +52,7 @@ description: 朋友圈顾问团 · Persona Roundtable。42份五层蒸馏人格�
 
 ### 4. 可选：先跑离线路由
 
-环境允许 Python 3.8+ 时，可先运行 `python scripts/roundtable_route.py "<问题>"` 拿到确定的三位人选和 `reason`，再按 `best / opponent / crossover` 读取对应 `members/*.md`。CLI 只做选人，不生成发言；输出 `fallback: true` 时仍按通用三角处理，不要假装它理解了冷门问题。
+环境允许 Python 3.8+ 时，可先运行 `python scripts/roundtable_route.py "<问题>"` 拿到确定的三位人选和 `reason`，再按 `best / opponent / crossover` 读取对应 `members/*.md`。CLI 只做选人，不生成发言；输出 `fallback: true` 时仍按通用三角处理，不要假装它理解了冷门问题。规则覆盖创业/职业/内容/音乐/人生/健康/竞技/技术/娱乐/管理/理财/住房/亲子 13 类主题，输出里的 `matched_keywords` 是命中依据，可直接用它向用户解释"为什么是这三位"。
 
 ---
 

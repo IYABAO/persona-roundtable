@@ -69,5 +69,32 @@ class RoundtableRouteTest(unittest.TestCase):
         self.assertEqual(stderr, "")
 
 
+class RoundtableTopicCoverageTest(unittest.TestCase):
+    """钱 / 房 / 孩子三类日常问题必须命中专门的规则，不能落到通用兜底。"""
+
+    def test_money_question_routes_to_investor(self):
+        result = roundtable_route.route("手里有50万闲钱，该不该重仓指数基金？", ROOT)
+        self.assertEqual(result["rule_id"], "money")
+        self.assertFalse(result["fallback"])
+        self.assertEqual(result["members"][0]["name"], "李笑来")
+        self.assertIn("闲钱", result["matched_keywords"])
+
+    def test_housing_question_routes_to_property_persona(self):
+        result = roundtable_route.route("首付还差一截，现在要不要买房？", ROOT)
+        self.assertEqual(result["rule_id"], "housing")
+        self.assertEqual(result["members"][0]["name"], "王石")
+        self.assertIn("买房", result["matched_keywords"])
+
+    def test_parenting_question_routes_to_educator(self):
+        result = roundtable_route.route("孩子上小学，要不要报补习班？", ROOT)
+        self.assertEqual(result["rule_id"], "parenting")
+        self.assertEqual(result["members"][0]["name"], "梁启超")
+        self.assertIn("孩子", result["matched_keywords"])
+
+    def test_fallback_exposes_no_keywords(self):
+        result = roundtable_route.route("今天晚饭吃什么？", ROOT)
+        self.assertEqual(result["matched_keywords"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

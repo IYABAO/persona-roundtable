@@ -112,6 +112,32 @@ ROUTES = (
         "stephen-curry.md",
         "管理问题让李想拆“边界与流程”，尼采警惕羊群式管理唱反调，库里从团队协作与无球跑动提供跨界视角。",
     ),
+    RouteRule(
+        "money",
+        ("投资", "理财", "基金", "股票", "指数", "定投", "存款", "储蓄", "存钱", "攒钱",
+         "复利", "资产", "负债", "欠债", "信用卡", "预算", "收益", "亏", "消费", "花钱", "闲钱"),
+        "li-xiaolai.md",
+        "zeng-guofan.md",
+        "matsuura-yataro.md",
+        "钱的问题让李笑来拆复利、注意力与“别把投资当赌博”，曾国藩用守拙和量入为出唱反调，松浦弥太郎提醒钱最终买的是生活质感。",
+    ),
+    RouteRule(
+        "housing",
+        ("买房", "房子", "房贷", "首付", "租房", "装修", "换房", "房产"),
+        "wang-shi.md",
+        "li-xiaolai.md",
+        "matsuura-yataro.md",
+        "买房/租房让王石从地产周期与资产属性判断，李笑来用现金流与杠杆风险唱反调，松浦弥太郎问“这是不是你想要的生活”。",
+    ),
+    RouteRule(
+        "parenting",
+        ("孩子", "小孩", "女儿", "儿子", "亲子", "教育", "上学", "小学", "补习", "作业",
+         "学校", "家长", "育儿", "青春期", "兴趣班"),
+        "liang-qichao.md",
+        "zeng-guofan.md",
+        "dong-lu.md",
+        "亲子教育让梁启超用趣味主义与家书育人谈怎么让孩子活得有劲，曾国藩用日课与笨功夫唱反调，董路从青训视角补上长期训练与比赛阅读。",
+    ),
 )
 
 FALLBACK = RouteRule(
@@ -142,14 +168,16 @@ def load_members(root=DEFAULT_ROOT):
     return members
 
 
-def _score(question, keywords):
-    return sum(1 for keyword in keywords if keyword.lower() in question.lower())
+def _match_keywords(question, keywords):
+    """返回问题里命中的关键词，供输出做可解释依据。"""
+    lowered = question.lower()
+    return [keyword for keyword in keywords if keyword.lower() in lowered]
 
 
 def _pick_rule(question):
-    scored = [( _score(question, rule.keywords), rule) for rule in ROUTES]
-    best_score, best_rule = max(scored, key=lambda item: item[0])
-    return (best_score, best_rule) if best_score > 0 else (0, FALLBACK)
+    scored = [(_match_keywords(question, rule.keywords), rule) for rule in ROUTES]
+    matched, best_rule = max(scored, key=lambda item: len(item[0]))
+    return (matched, best_rule) if matched else ([], FALLBACK)
 
 
 def route(question, root=DEFAULT_ROOT):
@@ -158,7 +186,7 @@ def route(question, root=DEFAULT_ROOT):
     if not question:
         raise RouteError("问题不能为空")
     members = load_members(root)
-    score, rule = _pick_rule(question)
+    matched, rule = _pick_rule(question)
     selected = (rule.best, rule.opponent, rule.crossover)
     if len(set(selected)) != 3:
         raise RouteError(f"规则 {rule.rule_id} 选出了重复成员")
@@ -180,7 +208,8 @@ def route(question, root=DEFAULT_ROOT):
     return {
         "question": question,
         "rule_id": rule.rule_id,
-        "fallback": score == 0,
+        "fallback": not matched,
+        "matched_keywords": matched,
         "reason": rule.reason,
         "members": result_members,
     }
