@@ -30,7 +30,7 @@ class PromptFormatTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(stderr, "")
         self.assertTrue(stdout.startswith("# 圆桌提示词包"))
-        for heading in ("## [最懂] 李想", "## [反对] 曾国藩", "## [跨界] 坂本龙一"):
+        for heading in ("### [最懂] 李想", "### [反对] 曾国藩", "### [跨界] 坂本龙一"):
             self.assertIn(heading, stdout)
         self.assertIn("members/li-xiang.md", stdout)
         self.assertIn("小钱靠努力，大钱靠选择", stdout)
