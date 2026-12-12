@@ -69,6 +69,14 @@ python scripts/roundtable_route.py "我要不要辞职做独立开发？"
 
 当前规则覆盖 13 类主题：创业 / 职业 / 内容 / 音乐 / 人生 / 健康 / 竞技 / 技术 / 娱乐 / 管理 / 理财 / 住房 / 亲子。输出里的 `matched_keywords` 会列出命中的词（如问"50 万闲钱怎么投"，会看到 `基金 / 指数 / 闲钱`），方便核对是这条规则在起作用、而不是兜底。
 
+如果要把结果直接交给任意 LLM，用 `--format prompt` 一次生成完整提示词包（含问题、路由理由和三位人格全文）：
+
+```bash
+python scripts/roundtable_route.py "我要不要辞职做独立开发？" --format prompt > roundtable-prompt.md
+```
+
+把 `roundtable-prompt.md` 整段粘进 ChatGPT / Claude 等长上下文模型，就能得到三人发言；不需要豆包 skill，也不需要手工拼提示词。
+
 要求：Python 3.8+，只用标准库，不需要安装依赖。
 
 ## 项目结构

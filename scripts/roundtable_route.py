@@ -215,18 +215,80 @@ def route(question, root=DEFAULT_ROOT):
     }
 
 
+ROLE_LABELS = {
+    "best": "最懂",
+    "opponent": "反对",
+    "crossover": "跨界",
+}
+
+
+def render_prompt(result, root=DEFAULT_ROOT):
+    """把路由结果和三位人格全文打包成可直接粘贴给 LLM 的提示词。"""
+    root = Path(root)
+    matched = " / ".join(result["matched_keywords"]) or "无（使用兜底三角）"
+    lines = [
+        "# 圆桌提示词包",
+        "",
+        "> 把下面整段内容粘贴给任意支持长上下文的 LLM，它会按三角路由让三位朋友发言。",
+        "> CLI 只负责选人与打包，不调用模型，也不代替你判断。",
+        "",
+        "## 问题",
+        "",
+        result["question"],
+        "",
+        "## 路由",
+        "",
+        f"- rule_id: {result['rule_id']}",
+        f"- 命中词: {matched}",
+        f"- 理由: {result['reason']}",
+        "",
+        "## 三位角色与人格全文",
+        "",
+    ]
+    for member in result["members"]:
+        relative = member["file"]
+        member_path = root / relative
+        content = member_path.read_text(encoding="utf-8").strip()
+        role = ROLE_LABELS[member["role"]]
+        lines.extend([
+            f"### [{role}] {member['name']}（{member['domain']}）",
+            "",
+            f"> 文件：{relative}",
+            "",
+            content,
+            "",
+        ])
+    lines.extend([
+        "## 执行指令（给 LLM）",
+        "",
+        "1. 你是「朋友圈顾问团」的圆桌编排器，不是人生导师；你让三位朋友发言，不做总结和评判。",
+        "2. 严格按上面 [最懂] / [反对] / [跨界] 的顺序使用三份人格全文。",
+        "3. 每人不超过 3 句；必须使用对应文件的「表达 DNA」「心智模型」「决策启发式」。",
+        "4. 问题超出某人的领域时，让他按「诚实边界」说“这个我不懂”，不要编造文件外的事实。",
+        "5. 输出格式：先写【圆桌讨论】，再分三段，每段标注角色、姓名、领域和发言。",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="persona-roundtable 三角路由：输入问题，输出最懂/反对/跨界三人")
     parser.add_argument("question", nargs="+", help="要讨论的问题")
     parser.add_argument("--root", default=str(DEFAULT_ROOT), help="仓库根目录")
+    parser.add_argument(
+        "--format", choices=("json", "prompt"), default="json",
+        help="json 输出结构化路由；prompt 输出可直接粘贴的圆桌提示词包")
     args = parser.parse_args(argv)
     try:
         result = route(" ".join(args.question), Path(args.root))
+        if args.format == "prompt":
+            print(render_prompt(result, Path(args.root)))
+        else:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
     except (RouteError, OSError) as exc:
         print(f"[error] {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
 

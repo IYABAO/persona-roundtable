@@ -5,12 +5,14 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- `scripts/roundtable_route.py`：新增 `--format prompt`，把问题、路由理由和三位人格全文打包成可直接粘贴给任意长上下文 LLM 的提示词；默认仍输出 JSON，不改变现有调用方契约
 - `scripts/roundtable_route.py`：新增 `money`（投资/理财/存款/消费）、`housing`（买房/房贷/租房）、`parenting`（孩子/教育/补习）三条路由规则，覆盖主题从 10 类扩到 13 类；此前"50 万闲钱怎么投""要不要买房""孩子要不要补课"都会落到通用兜底三角（曾国藩/尼采/陶勇）
 - 路由输出新增 `matched_keywords`（list[str]），列出问题里命中的关键词，fallback 时为空；选人不再是无依据的黑箱
 
 ### Changed
 - `tests/test_roundtable_route.py`：新增 4 个用例（理财/买房/亲子各一句真实问句 + fallback 无命中关键词），测试总数 10 → 14
-- README 与 SKILL 说明 13 类主题覆盖与 `matched_keywords` 字段
+- `tests/test_roundtable_prompt.py`：新增 4 个用例（三角角色顺序、人格全文、fallback 标记、默认 JSON 不变），测试总数 14 → 18
+- README 与 SKILL 说明 13 类主题覆盖、`matched_keywords` 字段与 `--format prompt` 用法
 
 ## v0.2.0 - 2026-11-16
 
