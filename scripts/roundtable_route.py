@@ -168,15 +168,58 @@ def load_members(root=DEFAULT_ROOT):
     return members
 
 
+# 跨领域通用抽象词：常作为具体事务的修饰出现（如“选择买房”里的“选择”）。
+# 单独出现时仍能把问题导向 philosophy；但与领域锚点词命中数并列时特异性更低，
+# 不应靠 ROUTES 定义顺序抢走具体主题（如“选择买房”应路由到 housing）。
+GENERIC_KEYWORDS = frozenset({
+    "人生", "意义", "迷茫", "选择", "价值", "道德",
+    "自由", "孤独", "死亡", "幸福", "焦虑",
+})
+
+_ASCII_ALNUM_RE = re.compile(r"[a-z0-9]")
+
+
+def _match_one(lowered, keyword):
+    """单个关键词是否命中。
+
+    纯 ASCII 且含字母数字的关键词按“整词”匹配（避免 ai 命中 email、
+    offer 命中 offering）；含中文等非 ASCII 的关键词保持子串匹配。
+    """
+    needle = keyword.lower()
+    if needle.isascii() and _ASCII_ALNUM_RE.search(needle):
+        pattern = r"(?<![a-z0-9])" + re.escape(needle) + r"(?![a-z0-9])"
+        return re.search(pattern, lowered) is not None
+    return needle in lowered
+
+
 def _match_keywords(question, keywords):
-    """返回问题里命中的关键词，供输出做可解释依据。"""
+    """返回问题里命中的关键词，供输出做可解释依据（保持规则内关键词顺序）。"""
     lowered = question.lower()
-    return [keyword for keyword in keywords if keyword.lower() in lowered]
+    return [keyword for keyword in keywords if _match_one(lowered, keyword)]
+
+
+def _rule_score(matched, rule_index):
+    """并列裁决键，保证结果确定、可复现。
+
+    1) 命中总数优先（保持“命中词越多越聚焦”的主逻辑）；
+    2) 总数并列时，领域锚点词（非通用抽象词）更多者胜；
+    3) 再并列时，命中词字符总长更长者胜（通常更具体）；
+    4) 最后用稳定的规则顺序兜底，消除 max 隐式取首个的偶然性。
+    """
+    total = len(matched)
+    strong = sum(1 for keyword in matched if keyword not in GENERIC_KEYWORDS)
+    char_len = sum(len(keyword) for keyword in matched)
+    return total, strong, char_len, -rule_index
 
 
 def _pick_rule(question):
-    scored = [(_match_keywords(question, rule.keywords), rule) for rule in ROUTES]
-    matched, best_rule = max(scored, key=lambda item: len(item[0]))
+    scored = [
+        (_match_keywords(question, rule.keywords), index, rule)
+        for index, rule in enumerate(ROUTES)
+    ]
+    matched, rule_index, best_rule = max(
+        scored, key=lambda item: _rule_score(item[0], item[1])
+    )
     return (matched, best_rule) if matched else ([], FALLBACK)
 
 

@@ -14,6 +14,11 @@ All notable changes to this project will be documented in this file.
 - `tests/test_roundtable_prompt.py`：新增 4 个用例（三角角色顺序、人格全文、fallback 标记、默认 JSON 不变），测试总数 14 → 18
 - README 与 SKILL 说明 13 类主题覆盖、`matched_keywords` 字段与 `--format prompt` 用法
 
+### Fixed
+- `scripts/roundtable_route.py`：纯 ASCII 关键词改为整词匹配，修复 `ai` 子串误命中 `email` / `wait` / `main` / `training`、`offer` 误命中 `offering` 导致的错误路由（含中文夹杂英文的问句）
+- 并列命中时新增确定性裁决：命中总数相同则领域锚点词优先于「选择 / 意义 / 迷茫」等跨领域通用抽象词，修复「选择买房」「理财怎么选择」被规则定义顺序带到哲学三角（尼采）而非住房 / 理财三角的问题；裁决顺序为 命中总数 → 锚点词数 → 命中词总长度 → 规则顺序
+- `tests/test_roundtable_route.py`：新增 `RouteMatchingRobustnessTest` 11 个用例（整词边界 6、并列裁决 4、CLI 端到端 1），全量测试 18 → 29
+
 ## v0.2.0 - 2026-11-16
 
 ### Added
